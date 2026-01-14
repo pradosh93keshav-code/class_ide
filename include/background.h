@@ -77,6 +77,12 @@ struct background
   double Omega_ini_dcdm;  /**< \f$ \Omega_{ini,dcdm} \f$: rescaled initial value for dcdm density (see 1407.2418 for definitions) */
   double Gamma_dcdm;      /**< \f$ \Gamma_{dcdm} \f$: decay constant for decaying cold dark matter */
   double tau_dcdm;
+    /* === IDE parameters (perturbation-only coupling) === */
+  double beta0;   /* coupling amplitude */
+  double a_c;     /* activation scale factor */
+  int    n_beta;  /* sharpness of transition */
+
+  
 
   int N_ncdm;                            /**< Number of distinguishable ncdm species */
   /* the following parameters help to define tabulated ncdm p-s-d passed in file */

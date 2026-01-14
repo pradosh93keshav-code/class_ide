@@ -2536,6 +2536,29 @@ int input_read_parameters_species(struct file_content * pfc,
     Omega_m_remaining-= pba->Omega0_b;
   }
 
+  /* ================= IDE parameters (perturbation-only) ================= */
+
+flag1 = _FALSE_;
+flag2 = _FALSE_;
+flag3 = _FALSE_;
+
+/* Read IDE coupling parameters */
+class_call(parser_read_double(pfc,"beta0",&param1,&flag1,errmsg),
+           errmsg, errmsg);
+
+class_call(parser_read_double(pfc,"a_c",&param2,&flag2,errmsg),
+           errmsg, errmsg);
+
+class_call(parser_read_int(pfc,"n_beta",&param3,&flag3,errmsg),
+           errmsg, errmsg);
+
+
+/* Defaults: ensure pure ΛCDM when not specified */
+pba->beta0 = (flag1 == _TRUE_) ? param1 : 0.0;
+pba->a_c   = (flag2 == _TRUE_) ? param2 : 1.0;
+pba->n_beta = (flag3 == _TRUE_) ? param3 : 1;
+
+
   /** 5) Non-cold relics (ncdm) */
   /** 5.a) Number of non-cold relics */
   /* Read */
@@ -5928,6 +5951,12 @@ int input_default_params(struct background *pba,
   pba->phi_prime_ini_scf = 1;          //     factors of the radiation attractor values
   /** 9.b.3) Tuning parameter */
   pba->scf_tuning_index = 0;
+
+    /* IDE default parameters (ΛCDM limit) */
+  pba->beta0  = 0.0;
+  pba->a_c    = 0.5;
+  pba->n_beta = 1;
+
 
   /**
    * Deafult to input_read_parameters_heating

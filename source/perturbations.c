@@ -9217,23 +9217,68 @@ int perturbations_derivs(double tau,
     }
 
     /** - ---> cdm */
+     /* ===================== */
+/* === CDM equations === */
+/* ===================== */
 
-    if (pba->has_cdm == _TRUE_) {
+/** - ---> cdm */
 
-      /** - ----> newtonian gauge: cdm density and velocity */
+if (pba->has_cdm == _TRUE_) {
 
-      if (ppt->gauge == newtonian) {
-        dy[pv->index_pt_delta_cdm] = -(y[pv->index_pt_theta_cdm]+metric_continuity); /* cdm density */
+  /* =========================
+     Standard ΛCDM evolution
+     ========================= */
 
-        dy[pv->index_pt_theta_cdm] = - a_prime_over_a*y[pv->index_pt_theta_cdm] + metric_euler; /* cdm velocity */
-      }
+  if (ppt->gauge == newtonian) {
 
-      /** - ----> synchronous gauge: cdm density only (velocity set to zero by definition of the gauge) */
+    /* CDM density */
+    dy[pv->index_pt_delta_cdm] =
+      -(y[pv->index_pt_theta_cdm] + metric_continuity);
 
-      if (ppt->gauge == synchronous) {
-        dy[pv->index_pt_delta_cdm] = -metric_continuity; /* cdm density */
-      }
+    /* CDM velocity */
+    dy[pv->index_pt_theta_cdm] =
+      -a_prime_over_a * y[pv->index_pt_theta_cdm]
+      + metric_euler;
+
+    /* =========================
+       IDE correction (Newtonian ONLY)
+       ========================= */
+
+    if ((pba->has_scf == _TRUE_) && (pba->beta0 != 0.0)) {
+
+      double beta =
+        pba->beta0 * pow(a, pba->n_beta)
+        / (pow(a, pba->n_beta) + pow(pba->a_c, pba->n_beta));
+
+      double Q_over_rho_c =
+        beta * pvecback[pba->index_bg_phi_prime_scf];
+
+      /* IDE continuity correction */
+      dy[pv->index_pt_delta_cdm] +=
+        a * Q_over_rho_c * y[pv->index_pt_delta_cdm];
+
+      /* IDE Euler correction */
+      dy[pv->index_pt_theta_cdm] +=
+        a * Q_over_rho_c * y[pv->index_pt_theta_cdm];
     }
+  }
+
+  /* =========================
+     Synchronous gauge
+     ========================= */
+
+  if (ppt->gauge == synchronous) {
+
+    /* CDM density only (no velocity in this gauge) */
+    dy[pv->index_pt_delta_cdm] = -metric_continuity;
+
+    /* NO IDE term here by construction */
+  }
+}
+
+
+
+
 
     /** - ---> interacting dark radiation */
     if (pba->has_idr == _TRUE_){
@@ -9392,19 +9437,32 @@ int perturbations_derivs(double tau,
 
     /** - ---> scalar field (scf) */
 
-    if (pba->has_scf == _TRUE_) {
+    /** - ---> scalar field (scf) */
 
-      /** - ----> field value */
+if (pba->has_scf == _TRUE_) {
 
-      dy[pv->index_pt_phi_scf] = y[pv->index_pt_phi_prime_scf];
+  /* === ΛCDM limit: no scalar-field perturbations === */
+  if (pba->beta0 == 0.0) {
 
-      /** - ----> Klein Gordon equation */
+    dy[pv->index_pt_phi_scf] = 0.0;
+    dy[pv->index_pt_phi_prime_scf] = 0.0;
 
-      dy[pv->index_pt_phi_prime_scf] =  - 2.*a_prime_over_a*y[pv->index_pt_phi_prime_scf]
-        - metric_continuity*pvecback[pba->index_bg_phi_prime_scf] //  metric_continuity = h'/2
-        - (k2 + a2*pvecback[pba->index_bg_ddV_scf])*y[pv->index_pt_phi_scf]; //checked
+  }
+  else {
 
-    }
+    /* Full IDE scalar-field perturbations */
+
+    dy[pv->index_pt_phi_scf] =
+      y[pv->index_pt_phi_prime_scf];
+
+    dy[pv->index_pt_phi_prime_scf] =
+      - 2.*a_prime_over_a*y[pv->index_pt_phi_prime_scf]
+      - metric_continuity*pvecback[pba->index_bg_phi_prime_scf]
+      - (k2 + a2*pvecback[pba->index_bg_ddV_scf])
+        * y[pv->index_pt_phi_scf];
+  }
+}
+
 
     /** - ---> ultra-relativistic neutrino/relics (ur) */
 
